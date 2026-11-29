@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from 'react-oidc-context'
-import { Select, ToggleSwitch } from 'serious-component-library'
+import { Button, Chip, ToggleSwitch } from 'serious-component-library'
 import { BingoSquare } from '../components/bingo/BingoSquare'
 import { SettingsButton } from '../components/SettingsButton'
-import { CATEGORIES, detectCategory } from '../data/categories'
+import { CATEGORIES, CATEGORY_THEME_COLOR, detectCategory } from '../data/categories'
 import { getOrCreateCard, setHasFreeSpace, toggleSquareCompleted, updateSquare } from '../lib/bingoCardRepository'
 import { FREE_POSITION, emptySquares } from '../types/bingoCard'
 import type { BingoCard } from '../types/bingoCard'
@@ -38,6 +38,8 @@ export function GoalBingo() {
   const [isEditingLabel, setIsEditingLabel] = useState(false)
   const [draft, setDraft] = useState('')
   const [categoryDraft, setCategoryDraft] = useState<CategoryKey>('uncategorized')
+  // Once the user picks a category themselves, typing stops auto-detecting it.
+  const [isCategoryOverridden, setIsCategoryOverridden] = useState(false)
 
   useEffect(() => {
     if (auth.isLoading) return
@@ -145,11 +147,32 @@ export function GoalBingo() {
     const sq = position !== null ? squares.find((s) => s.position === position) : null
     setDraft(sq ? sq.label : '')
     setCategoryDraft(sq ? sq.category ?? 'uncategorized' : 'uncategorized')
+    setIsCategoryOverridden(sq ? sq.categoryOverride != null : false)
     setIsEditingLabel(sq ? sq.label === '' : false)
   }
 
   async function handleSave() {
     if (await commitChanges()) setIsEditingLabel(false)
+  }
+
+  // Discards the draft, no confirmation needed. Clicking Cancel is itself the 
+  // explicit "I don't want this" signal. A square that never had a saved label 
+  // (a brand-new empty square) has nothing to revert to, so this closes it entirely 
+  // instead of leaving it open on a blank read-only view.
+  function handleCancelEdit() {
+    if (!selectedSquare) return
+    if (!selectedSquare.label) {
+      setSelectedPosition(null)
+      setDraft('')
+      setCategoryDraft('uncategorized')
+      setIsCategoryOverridden(false)
+      setIsEditingLabel(false)
+      return
+    }
+    setDraft(selectedSquare.label)
+    setCategoryDraft(selectedSquare.category ?? 'uncategorized')
+    setIsCategoryOverridden(selectedSquare.categoryOverride != null)
+    setIsEditingLabel(false)
   }
 
   async function handleMarkFinished() {
@@ -171,6 +194,22 @@ export function GoalBingo() {
 
   function selectCategory(value: string) {
     setCategoryDraft(value as CategoryKey)
+    setIsCategoryOverridden(true)
+  }
+
+  // Entering edit on an existing goal clears any previous manual category pick, so auto-detect
+  // resumes the moment they start typing — rewriting the text into a different goal entirely
+  // shouldn't leave it stuck on a category chosen for the old wording.
+  function handleEditClick() {
+    setIsCategoryOverridden(false)
+    setIsEditingLabel(true)
+  }
+
+  function handleDraftChange(value: string) {
+    setDraft(value)
+    if (!isCategoryOverridden) {
+      setCategoryDraft(value.trim() ? detectCategory(value) : 'uncategorized')
+    }
   }
 
   async function handleFreeSpaceChange(checked: boolean) {
@@ -232,7 +271,7 @@ export function GoalBingo() {
               label={sq.label}
               completed={sq.completed}
               isSelected={selectedPosition === sq.position}
-              categoryColorVar={sq.category ? CATEGORIES[sq.category].colorVar : undefined}
+              category={sq.category}
               onSelect={() => {
                 void selectPosition(selectedPosition === sq.position ? null : sq.position)
               }}
@@ -250,37 +289,6 @@ export function GoalBingo() {
       {selectedSquare && (
         <div className={styles.actionBarWrap}>
           <div className={styles.actionBar}>
-            <button
-              type="button"
-              className={styles.actionBarClose}
-              aria-label="Close"
-              onClick={() => {
-                void selectPosition(null)
-              }}
-            >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1c3664" strokeWidth="2.5" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
-            </button>
-
-            {!selectedSquare.isFree && (
-              <div className={styles.actionBarCategory}>
-                <span className={styles.categoryDot} style={{ background: CATEGORIES[categoryDraft].colorVar }} />
-                <Select
-                  size="sm"
-                  aria-label="Category"
-                  value={categoryDraft}
-                  onChange={(event) => selectCategory(event.target.value)}
-                >
-                  {CATEGORY_KEYS.map((key) => (
-                    <option key={key} value={key}>
-                      {CATEGORIES[key].label}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-            )}
-
             {isEditingLabel ? (
               <textarea
                 className={styles.actionBarInput}
@@ -288,29 +296,72 @@ export function GoalBingo() {
                 maxLength={280}
                 placeholder="Type a goal…"
                 autoFocus
-                onChange={(event) => setDraft(event.target.value)}
+                onChange={(event) => handleDraftChange(event.target.value)}
               />
             ) : (
-              <button type="button" className={styles.actionBarLabel} onClick={() => setIsEditingLabel(true)}>
-                {selectedSquare.label}
-              </button>
+              <p className={styles.actionBarLabelText}>{selectedSquare.label}</p>
             )}
 
-            <div className={styles.actionBarButtons}>
-              {!auth.isAuthenticated ? (
-                <button type="button" onClick={() => auth.signinPopup()}>
-                  Sign in to save
-                </button>
+            {!selectedSquare.isFree &&
+              (isEditingLabel ? (
+                <div className={styles.categoryChips}>
+                  {CATEGORY_KEYS.map((key) => (
+                    <Chip
+                      key={key}
+                      selected={categoryDraft === key}
+                      color={CATEGORY_THEME_COLOR[key]}
+                      disabled={selectedSquare.completed}
+                      onClick={() => selectCategory(key)}
+                    >
+                      {CATEGORIES[key].label}
+                    </Chip>
+                  ))}
+                </div>
               ) : (
-                <button type="button" onClick={() => void handleSave()} disabled={!isDirty}>
-                  Save
-                </button>
+                <span
+                  className={styles.categoryBadge}
+                  style={{ backgroundColor: CATEGORIES[categoryDraft].colorVar, borderColor: CATEGORIES[categoryDraft].colorVar }}
+                >
+                  {CATEGORIES[categoryDraft].label}
+                </span>
+              ))}
+
+            <div className={styles.actionBarFooter}>
+              {isEditingLabel ? (
+                <Button size="sm" variant="ghost" onClick={handleCancelEdit}>
+                  Cancel
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    void selectPosition(null)
+                  }}
+                >
+                  Close
+                </Button>
               )}
-              {selectedSquare.label && (
-                <button type="button" onClick={() => void handleMarkFinished()}>
-                  {selectedSquare.completed ? 'Mark as not finished' : 'Mark as finished'}
-                </button>
-              )}
+              <div className={styles.actionBarFooterRight}>
+                {selectedSquare.label && (
+                  <Button size="sm" variant="outline" onClick={() => void handleMarkFinished()}>
+                    {selectedSquare.completed ? 'Mark as not finished' : 'Mark as finished'}
+                  </Button>
+                )}
+                {!auth.isAuthenticated ? (
+                  <Button size="sm" onClick={() => auth.signinPopup()}>
+                    Sign in to save
+                  </Button>
+                ) : isEditingLabel ? (
+                  <Button size="sm" onClick={() => void handleSave()} disabled={!isDirty}>
+                    Save
+                  </Button>
+                ) : (
+                  <Button size="sm" variant="ghost" disabled={selectedSquare.completed} onClick={handleEditClick}>
+                    Edit
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import type { ThemeColor } from 'serious-component-library'
 import type { CategoryKey } from '../types/goal'
 
 export interface CategoryInfo {
@@ -165,6 +166,20 @@ export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
       { title: 'Break it into one small next step', reason: "Uncategorized goals often just mean it hasn't been pinned down yet." },
     ],
   },
+}
+
+/** Maps this app's category keys onto the component library's fixed brand palette, chosen by
+ * hue — shared by every component that tints itself per-category (BingoSquare's Tile, the
+ * category Chip picker), so there's one mapping to keep in sync, not several copies. */
+export const CATEGORY_THEME_COLOR: Record<CategoryKey, ThemeColor> = {
+  health: 'emerald',
+  career: 'violet',
+  finance: 'amber',
+  learning: 'cobalt',
+  relationships: 'ruby',
+  personal: 'forest',
+  spiritual: 'wine',
+  uncategorized: 'slate',
 }
 
 /** Idea → category, by keyword match. Falls back to 'uncategorized' when nothing matches. */
