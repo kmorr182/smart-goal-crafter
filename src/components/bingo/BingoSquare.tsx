@@ -1,4 +1,6 @@
-import type { CSSProperties } from 'react'
+import { Tile } from 'serious-component-library'
+import { CATEGORY_THEME_COLOR } from '../../data/categories'
+import type { CategoryKey } from '../../types/goal'
 import styles from './BingoSquare.module.css'
 
 export interface BingoSquareProps {
@@ -6,8 +8,7 @@ export interface BingoSquareProps {
   label: string
   completed: boolean
   isSelected: boolean
-  /** CSS var string (e.g. 'var(--cat-health)') the filled tile tints its fill from. */
-  categoryColorVar?: string
+  category?: CategoryKey | null
   onSelect: () => void
 }
 
@@ -15,7 +16,7 @@ export interface BingoSquareProps {
  * Clicking either placeholder/filled tile just selects it.
  * Editing and marking finished happen from the shared action bar below.
  **/
-export function BingoSquare({ isFree, label, completed, isSelected, categoryColorVar, onSelect }: BingoSquareProps) {
+export function BingoSquare({ isFree, label, completed, isSelected, category, onSelect }: BingoSquareProps) {
   if (isFree) {
     return (
       <div className={styles.free} aria-label="Free square">
@@ -29,41 +30,27 @@ export function BingoSquare({ isFree, label, completed, isSelected, categoryColo
 
   if (!label) {
     return (
-      <button
-        type="button"
-        className={[styles.empty, isSelected ? styles.selected : ''].filter(Boolean).join(' ')}
-        aria-pressed={isSelected}
-        aria-label="Empty square"
-        onClick={onSelect}
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-        <span>Add a goal</span>
-      </button>
+      <Tile empty selected={isSelected} aria-label="Empty square" onClick={onSelect} className={styles.tileShape}>
+        <span className={styles.emptyContent}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>Add a goal</span>
+        </span>
+      </Tile>
     )
   }
 
-  // --tile-color feeds the CSS color-mix() tints in BingoSquare.module.css: a light pastel
-  // fill while the goal is open, a darker shade of the same hue once it's completed, so the
-  // category stays identifiable in both states instead of being replaced by a fixed color.
   return (
-    <button
-      type="button"
-      className={[styles.filled, completed ? styles.completed : '', isSelected ? styles.selected : ''].filter(Boolean).join(' ')}
-      style={categoryColorVar ? ({ '--tile-color': categoryColorVar } as CSSProperties) : undefined}
-      aria-pressed={isSelected}
+    <Tile
+      color={category ? CATEGORY_THEME_COLOR[category] : undefined}
+      completed={completed}
+      selected={isSelected}
       aria-label={`${label}, ${completed ? 'completed' : 'not completed yet'}`}
       onClick={onSelect}
+      className={styles.tileShape}
     >
-      <span className={styles.label}>{label}</span>
-      {completed && (
-        <span className={styles.check} aria-hidden="true">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#1c3664" strokeWidth="3">
-            <path d="M20 6 9 17l-5-5" />
-          </svg>
-        </span>
-      )}
-    </button>
+      {label}
+    </Tile>
   )
 }
