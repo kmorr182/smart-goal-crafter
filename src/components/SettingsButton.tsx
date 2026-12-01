@@ -1,4 +1,5 @@
 import { useAuth } from 'react-oidc-context'
+import { useNavigate } from 'react-router-dom'
 import { Button, Popover } from 'serious-component-library'
 import { ThemeToggle } from './ThemeToggle'
 import styles from './SettingsButton.module.css'
@@ -21,6 +22,7 @@ const GearIcon = () => (
 /** A persistent settings entry point */
 export function SettingsButton() {
   const auth = useAuth()
+  const navigate = useNavigate()
 
   async function handleSignOut() {
     await auth.removeUser()
@@ -38,6 +40,11 @@ export function SettingsButton() {
       <div className={styles.content}>
         <div className={styles.title}>Appearance</div>
         <ThemeToggle />
+
+        <div className={styles.title} style={{ marginTop: 16 }}>Progress</div>
+        <Button size="sm" variant="outline" fullWidth onClick={() => navigate('/achievements')}>
+          View Achievements
+        </Button>
 
         <div className={styles.title} style={{ marginTop: 16 }}>Account</div>
         {auth.isAuthenticated ? (
