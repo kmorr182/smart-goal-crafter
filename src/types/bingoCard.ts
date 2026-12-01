@@ -6,6 +6,11 @@ export interface BingoSquare {
   completed: boolean
   /** Manual pick that wins over the label-based auto-detected category. Null/undefined means "auto". */
   categoryOverride?: CategoryKey | null
+  /** The category this square actually shows on screen (categoryOverride, else auto-detected
+   * from the label, else null), sent on every save so the backend can evaluate category
+   * badges against it, since the backend has no keyword-detection logic of its own. Computed
+   * in bingoCardRepository.ts, not here. */
+  effectiveCategory?: CategoryKey | null
 }
 
 export const FREE_POSITION = 12

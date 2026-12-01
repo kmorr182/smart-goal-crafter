@@ -1,0 +1,86 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.panel {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 32px 24px 28px;
+  border-radius: var(--ruk-radius-md);
+  background: var(--ruk-color-surface-raised, var(--ruk-color-bg));
+  box-shadow: 0 16px 48px rgba(15, 23, 42, 0.35);
+}
+
+.closeButton {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.heading {
+  margin: 0 0 20px;
+  text-align: center;
+  font-family: 'Instrument Serif', serif;
+  font-weight: 400;
+  font-size: 28px;
+  color: var(--ruk-color-text);
+}
+
+.badgeList {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.badgeCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.badgeIcon {
+  --badge-color: var(--ruk-color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--badge-color);
+  color: #ffffff;
+}
+
+.badgeLabel {
+  font-family: 'Karla', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ruk-color-text);
+}
+
+.badgeYear {
+  font-family: 'Karla', sans-serif;
+  font-size: 13px;
+  color: var(--ruk-color-text-muted);
+}
+
+.badgeDescription {
+  margin: 4px 0 12px;
+  max-width: 36ch;
+  font-family: 'Karla', sans-serif;
+  font-size: 13px;
+  color: var(--ruk-color-text-muted);
+}

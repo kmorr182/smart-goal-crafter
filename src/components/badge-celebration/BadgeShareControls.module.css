@@ -1,0 +1,22 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.note {
+  margin: 0;
+  max-width: 32ch;
+  text-align: center;
+  font-family: 'Karla', sans-serif;
+  font-size: 12px;
+  color: var(--ruk-color-text-muted);
+}

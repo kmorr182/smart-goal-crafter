@@ -1,4 +1,5 @@
 import type { BingoCard } from '../types/bingoCard'
+import type { Badge } from '../types/badge'
 
 const API_URL = import.meta.env.VITE_API_URL ?? ''
 
@@ -14,7 +15,7 @@ export async function fetchBingoCard(accessToken: string): Promise<BingoCard | n
   return response.json()
 }
 
-export async function saveBingoCard(accessToken: string, card: BingoCard): Promise<BingoCard> {
+export async function saveBingoCard(accessToken: string, card: BingoCard): Promise<{ card: BingoCard; newBadges: Badge[] }> {
   const response = await fetch(`${API_URL}/api/bingo-card`, {
     method: 'PUT',
     headers: {

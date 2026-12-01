@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from 'react-oidc-context'
 import { Button, Chip, ToggleSwitch } from 'serious-component-library'
+import { BadgeCelebration } from '../components/badge-celebration/BadgeCelebration'
 import { BingoSquare } from '../components/bingo/BingoSquare'
 import { SettingsButton } from '../components/SettingsButton'
 import { CATEGORIES, CATEGORY_THEME_COLOR, detectCategory } from '../data/categories'
 import { getOrCreateCard, setHasFreeSpace, toggleSquareCompleted, updateSquare } from '../lib/bingoCardRepository'
 import { FREE_POSITION, emptySquares } from '../types/bingoCard'
 import type { BingoCard } from '../types/bingoCard'
+import type { Badge } from '../types/badge'
 import type { CategoryKey } from '../types/goal'
 import styles from './GoalBingo.module.css'
 
@@ -40,6 +42,7 @@ export function GoalBingo() {
   const [categoryDraft, setCategoryDraft] = useState<CategoryKey>('uncategorized')
   // Once the user picks a category themselves, typing stops auto-detecting it.
   const [isCategoryOverridden, setIsCategoryOverridden] = useState(false)
+  const [celebratingBadges, setCelebratingBadges] = useState<Badge[]>([])
 
   useEffect(() => {
     if (auth.isLoading) return
@@ -125,12 +128,13 @@ export function GoalBingo() {
     const token = auth.user?.access_token
     if (!token) return false
     try {
-      const updated = await updateSquare(token, card, selectedPosition, {
+      const { card: updated, newBadges } = await updateSquare(token, card, selectedPosition, {
         label: draft.trim(),
         categoryOverride: categoryDraft,
       })
       setCard(updated)
       setSaveError(null)
+      if (newBadges.length) setCelebratingBadges(newBadges)
       return true
     } catch (err) {
       setSaveError(errorMessage(err))
@@ -184,9 +188,10 @@ export function GoalBingo() {
     const token = auth.user?.access_token
     if (!token) return
     try {
-      const updated = await toggleSquareCompleted(token, card, selectedPosition)
+      const { card: updated, newBadges } = await toggleSquareCompleted(token, card, selectedPosition)
       setCard(updated)
       setSaveError(null)
+      if (newBadges.length) setCelebratingBadges(newBadges)
     } catch (err) {
       setSaveError(errorMessage(err))
     }
@@ -221,9 +226,10 @@ export function GoalBingo() {
     const token = auth.user?.access_token
     if (!token) return
     try {
-      const updated = await setHasFreeSpace(token, card, checked)
+      const { card: updated, newBadges } = await setHasFreeSpace(token, card, checked)
       setCard(updated)
       setSaveError(null)
+      if (newBadges.length) setCelebratingBadges(newBadges)
     } catch (err) {
       setSaveError(errorMessage(err))
     }
@@ -233,6 +239,9 @@ export function GoalBingo() {
   return (
     <>
       <SettingsButton />
+      {celebratingBadges.length > 0 && (
+        <BadgeCelebration badges={celebratingBadges} onClose={() => setCelebratingBadges([])} />
+      )}
       <main className={styles.page} style={selectedSquare ? { paddingBottom: 180 } : undefined}>
       <div className={styles.inner}>
         <p className={styles.kicker}>A different way to see your progress,</p>
