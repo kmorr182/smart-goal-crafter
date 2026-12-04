@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from 'react-oidc-context'
-import { Button, Chip, ToggleSwitch } from 'serious-component-library'
+import { Alert, Button, Chip, ToggleSwitch } from 'serious-component-library'
 import { BadgeCelebration } from '../components/badge-celebration/BadgeCelebration'
 import { BingoSquare } from '../components/bingo/BingoSquare'
 import { SettingsButton } from '../components/SettingsButton'
 import { CATEGORIES, CATEGORY_THEME_COLOR, detectCategory } from '../data/categories'
+import { deriveSquares } from '../lib/deriveSquares'
 import { getOrCreateCard, setHasFreeSpace, toggleSquareCompleted, updateSquare } from '../lib/bingoCardRepository'
+import { getSharedCard, getSharedWithMe } from '../lib/shareRepository'
 import { FREE_POSITION, emptySquares } from '../types/bingoCard'
 import type { BingoCard } from '../types/bingoCard'
 import type { Badge } from '../types/badge'
+import type { CardShare } from '../types/cardShare'
 import type { CategoryKey } from '../types/goal'
 import styles from './GoalBingo.module.css'
 
@@ -43,6 +46,23 @@ export function GoalBingo() {
   // Once the user picks a category themselves, typing stops auto-detecting it.
   const [isCategoryOverridden, setIsCategoryOverridden] = useState(false)
   const [celebratingBadges, setCelebratingBadges] = useState<Badge[]>([])
+
+  const [isComparing, setIsComparing] = useState(false)
+  const [sharedWithMe, setSharedWithMe] = useState<CardShare[]>([])
+  const [selectedOwnerId, setSelectedOwnerId] = useState<string | null>(null)
+  const [comparedCard, setComparedCard] = useState<BingoCard | null>(null)
+  const [compareError, setCompareError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (auth.isLoading || !auth.isAuthenticated) return
+    const token = auth.user?.access_token
+    if (!token) return
+    let cancelled = false
+    getSharedWithMe(token).then((shares) => { if (!cancelled) setSharedWithMe(shares) }).catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [auth.isLoading, auth.isAuthenticated, auth.user])
 
   useEffect(() => {
     if (auth.isLoading) return
@@ -106,12 +126,9 @@ export function GoalBingo() {
     )
   }
 
-  const squares = card.squares.map((sq) => {
-    const isFree = card.hasFreeSpace && sq.position === FREE_POSITION
-    const label = isFree ? '' : sq.label
-    const category = sq.categoryOverride ?? (label ? detectCategory(label) : null)
-    return { ...sq, isFree, completed: isFree ? true : sq.completed, label, category }
-  })
+  const squares = deriveSquares(card)
+  const comparedSquares = comparedCard ? deriveSquares(comparedCard) : null
+  const selectedShare = sharedWithMe.find((s) => s.ownerSub === selectedOwnerId) ?? null
   const completedCount = squares.filter((sq) => sq.completed).length
   const emptyCount = squares.filter((sq) => !sq.isFree && !sq.label).length
   const selectedSquare = selectedPosition !== null ? squares.find((sq) => sq.position === selectedPosition) ?? null : null
@@ -236,6 +253,28 @@ export function GoalBingo() {
     if (selectedPosition === FREE_POSITION) await selectPosition(null)
   }
 
+  async function selectCompareOwner(ownerId: string) {
+    const token = auth.user?.access_token
+    if (!token) return
+    setSelectedOwnerId(ownerId)
+    setCompareError(null)
+    try {
+      setComparedCard(await getSharedCard(token, ownerId))
+    } catch (err) {
+      setCompareError(errorMessage(err))
+      setComparedCard(null)
+      setSelectedOwnerId(null)
+    }
+  }
+
+  function toggleCompare() {
+    const next = !isComparing
+    setIsComparing(next)
+    if (next && !selectedOwnerId && sharedWithMe.length > 0) {
+      void selectCompareOwner(sharedWithMe[0].ownerSub)
+    }
+  }
+
   return (
     <>
       <SettingsButton />
@@ -262,31 +301,103 @@ export function GoalBingo() {
               void handleFreeSpaceChange(event.target.checked)
             }}
           />
+          {auth.isAuthenticated && (
+            <Button size="sm" variant={isComparing ? 'outline' : 'primary'} onClick={toggleCompare}>
+              {isComparing ? '✕ Done comparing' : '↔ Compare with a friend'}
+            </Button>
+          )}
         </div>
 
-        <div className={styles.letters}>
-          {LETTERS.map((l) => (
-            <div key={l.char} className={styles.letter} style={{ color: l.color }}>
-              {l.char}
+        {isComparing ? (
+          <div className={styles.compareLayout}>
+            {sharedWithMe.length === 0 ? (
+              <p className={styles.statusText}>Nobody has shared their card with you yet.</p>
+            ) : (
+              <>
+                <div className={styles.playerList}>
+                  {sharedWithMe.map((share) => (
+                    <button
+                      key={share.ownerSub}
+                      className={[styles.playerRow, share.ownerSub === selectedOwnerId ? styles.playerRowSelected : ''].filter(Boolean).join(' ')}
+                      onClick={() => void selectCompareOwner(share.ownerSub)}
+                    >
+                      {share.ownerHandle}
+                    </button>
+                  ))}
+                </div>
+                {compareError && (
+                  <Alert variant="negative" onDismiss={() => setCompareError(null)}>
+                    {compareError}
+                  </Alert>
+                )}
+                <div className={styles.comparedColumns}>
+                  <div className={styles.comparedGrid}>
+                    <div className={styles.comparedGridLabel}>Your card</div>
+                    <div className={styles.grid}>
+                      {squares.map((sq) => (
+                        <BingoSquare
+                          key={sq.position}
+                          isFree={sq.isFree}
+                          label={sq.label}
+                          completed={sq.completed}
+                          isSelected={selectedPosition === sq.position}
+                          category={sq.category}
+                          onSelect={() => {
+                            void selectPosition(selectedPosition === sq.position ? null : sq.position)
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  {comparedSquares && (
+                    <div className={styles.comparedGrid}>
+                      <div className={styles.comparedGridLabel}>{selectedShare?.ownerHandle}&rsquo;s card</div>
+                      <div className={styles.grid}>
+                        {comparedSquares.map((sq) => (
+                          <BingoSquare
+                            key={sq.position}
+                            isFree={sq.isFree}
+                            label={sq.label}
+                            completed={sq.completed}
+                            isSelected={false}
+                            category={sq.category}
+                            onSelect={() => {}}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className={styles.letters}>
+              {LETTERS.map((l) => (
+                <div key={l.char} className={styles.letter} style={{ color: l.color }}>
+                  {l.char}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
 
-        <div className={styles.grid}>
-          {squares.map((sq) => (
-            <BingoSquare
-              key={sq.position}
-              isFree={sq.isFree}
-              label={sq.label}
-              completed={sq.completed}
-              isSelected={selectedPosition === sq.position}
-              category={sq.category}
-              onSelect={() => {
-                void selectPosition(selectedPosition === sq.position ? null : sq.position)
-              }}
-            />
-          ))}
-        </div>
+            <div className={styles.grid}>
+              {squares.map((sq) => (
+                <BingoSquare
+                  key={sq.position}
+                  isFree={sq.isFree}
+                  label={sq.label}
+                  completed={sq.completed}
+                  isSelected={selectedPosition === sq.position}
+                  category={sq.category}
+                  onSelect={() => {
+                    void selectPosition(selectedPosition === sq.position ? null : sq.position)
+                  }}
+                />
+              ))}
+            </div>
+          </>
+        )}
 
         <div className={styles.footer}>
           <p className={styles.footerText}>
