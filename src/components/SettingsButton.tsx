@@ -1,7 +1,6 @@
 import { useAuth } from 'react-oidc-context'
 import { useNavigate } from 'react-router-dom'
 import { Button, Popover } from 'serious-component-library'
-import { ThemeToggle } from './ThemeToggle'
 import styles from './SettingsButton.module.css'
 
 function signOutRedirect() {
@@ -38,15 +37,21 @@ export function SettingsButton() {
       }
     >
       <div className={styles.content}>
-        <div className={styles.title}>Appearance</div>
-        <ThemeToggle />
+        {auth.isAuthenticated && (
+          <>
+            <div className={styles.title}>Progress</div>
+            <Button size="sm" variant="outline" fullWidth onClick={() => navigate('/achievements')}>
+              View Achievements
+            </Button>
 
-        <div className={styles.title} style={{ marginTop: 16 }}>Progress</div>
-        <Button size="sm" variant="outline" fullWidth onClick={() => navigate('/achievements')}>
-          View Achievements
-        </Button>
+            <div className={styles.title} style={{ marginTop: 16 }}>More</div>
+            <Button size="sm" variant="outline" fullWidth onClick={() => navigate('/settings')}>
+              Options
+            </Button>
+          </>
+        )}
 
-        <div className={styles.title} style={{ marginTop: 16 }}>Account</div>
+        <div className={styles.title} style={{ marginTop: auth.isAuthenticated ? 16 : 0 }}>Account</div>
         {auth.isAuthenticated ? (
           <>
             <p className={styles.accountEmail}>{auth.user?.profile.email}</p>
