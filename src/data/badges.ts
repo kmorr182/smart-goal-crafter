@@ -93,4 +93,10 @@ export const BADGES: Record<BadgeType, BadgeInfo> = {
     icon: PLACEHOLDER_ICON,
     themeColor: CATEGORY_THEME_COLOR.spiritual,
   },
+  'philanthropy-pillar': {
+    label: 'Pillar of Philanthropy',
+    description: 'Complete a full line of Philanthropy goals.',
+    icon: PLACEHOLDER_ICON,
+    themeColor: CATEGORY_THEME_COLOR.philanthropy,
+  },
 }

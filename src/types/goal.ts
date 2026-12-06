@@ -1,4 +1,13 @@
-export type CategoryKey = 'health' | 'career' | 'finance' | 'learning' | 'relationships' | 'personal' | 'spiritual' | 'uncategorized'
+export type CategoryKey =
+  | 'health'
+  | 'career'
+  | 'finance'
+  | 'learning'
+  | 'relationships'
+  | 'personal'
+  | 'spiritual'
+  | 'philanthropy'
+  | 'uncategorized'
 
 /**
  * The Measurable piece of a SMART goal — either a running number ('quantity': a target, a

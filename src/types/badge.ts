@@ -15,6 +15,7 @@ export type CategoryBadgeType =
   | 'relationship-rockstar'
   | 'personal-pioneer'
   | 'spiritual-sage'
+  | 'philanthropy-pillar'
 
 export type BadgeType = ShapeBadgeType | CategoryBadgeType
 

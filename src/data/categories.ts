@@ -150,6 +150,21 @@ export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
       { title: 'Find a group or community doing the same thing', reason: 'Shared practice tends to outlast solo willpower.' },
     ],
   },
+  philanthropy: {
+    label: 'Philanthropy',
+    colorVar: 'var(--cat-philanthropy)',
+    keywords: ['volunteer', 'charity', 'donate', 'donat', 'philanthrop', 'nonprofit', 'non-profit', 'give back', 'community service'],
+    example: {
+      specific: 'Volunteer at the local food bank once a month',
+      target: 12,
+      unit: 'sessions',
+      relevant: 'give back to the community that\'s supported me',
+    },
+    supportingGoalIdeas: [
+      { title: 'Pick one cause instead of spreading thin', reason: 'Depth with one organization builds momentum faster than scattered one-offs.' },
+      { title: 'Put recurring volunteer dates on the calendar', reason: "Treating it like a standing commitment keeps it from sliding." },
+    ],
+  },
   uncategorized: {
     label: 'Uncategorized',
     colorVar: 'var(--cat-uncategorized)',
@@ -179,6 +194,7 @@ export const CATEGORY_THEME_COLOR: Record<CategoryKey, ThemeColor> = {
   relationships: 'ruby',
   personal: 'forest',
   spiritual: 'wine',
+  philanthropy: 'magenta',
   uncategorized: 'slate',
 }
 
