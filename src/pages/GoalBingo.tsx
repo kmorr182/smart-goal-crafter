@@ -413,7 +413,7 @@ export function GoalBingo() {
               <textarea
                 className={styles.actionBarInput}
                 value={draft}
-                maxLength={280}
+                maxLength={500}
                 placeholder="Type a goal…"
                 autoFocus
                 onChange={(event) => handleDraftChange(event.target.value)}

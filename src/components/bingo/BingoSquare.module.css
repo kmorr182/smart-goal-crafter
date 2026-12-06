@@ -26,6 +26,9 @@
 /* Overrides serious-component-library's Tile's 1:1 default. */
 button.tileShape {
   aspect-ratio: 5 / 4;
+  -webkit-hyphens: auto;
+  -ms-hyphens: auto;
+  hyphens: auto;
 }
 
 .emptyContent {
