@@ -9,7 +9,6 @@ import { StepTimebound } from '../components/create-goal/StepTimebound/StepTimeb
 import { GoalSentenceBar } from '../components/create-goal/GoalSentenceBar'
 import { GoalPreviewPanel } from '../components/create-goal/GoalPreviewPanel'
 import { StepProgressBar } from '../components/create-goal/StepProgressBar'
-import { SettingsButton } from '../components/SettingsButton'
 import { CATEGORIES, detectCategory } from '../data/categories'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { EMPTY_GOAL_DRAFT, computeCompletion } from '../types/goal'
@@ -42,7 +41,6 @@ export function CreateGoal() {
 
   return (
     <>
-      <SettingsButton />
       {started && <GoalSentenceBar draft={draft} completion={completion} />}
 
       <main className={[styles.page, started ? styles.withProgressBar : ''].filter(Boolean).join(' ')}>

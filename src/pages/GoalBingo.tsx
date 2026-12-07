@@ -3,7 +3,6 @@ import { useAuth } from 'react-oidc-context'
 import { Alert, Button, Chip, ToggleSwitch } from 'serious-component-library'
 import { BadgeCelebration } from '../components/badge-celebration/BadgeCelebration'
 import { BingoSquare } from '../components/bingo/BingoSquare'
-import { SettingsButton } from '../components/SettingsButton'
 import { CATEGORIES, CATEGORY_THEME_COLOR, detectCategory } from '../data/categories'
 import { deriveSquares } from '../lib/deriveSquares'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
@@ -108,7 +107,6 @@ export function GoalBingo() {
   if (isLoading) {
     return (
       <>
-        <SettingsButton />
         <main className={styles.page}>
           <div className={styles.inner}>
             <p className={styles.statusText}>Loading your card…</p>
@@ -121,7 +119,6 @@ export function GoalBingo() {
   if (loadError || !card) {
     return (
       <>
-        <SettingsButton />
         <main className={styles.page}>
           <div className={styles.inner}>
             <p className={styles.statusText}>
@@ -284,7 +281,6 @@ export function GoalBingo() {
 
   return (
     <>
-      <SettingsButton />
       {celebratingBadges.length > 0 && (
         <BadgeCelebration badges={celebratingBadges} onClose={() => setCelebratingBadges([])} />
       )}

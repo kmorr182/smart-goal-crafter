@@ -1,0 +1,126 @@
+/* Full-width sticky strip, same bar language as GoalSentenceBar/StepProgressBar, but sits above
+   everything else (higher z-index) since this is the app's own chrome, not page content. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--ruk-color-surface);
+  border-bottom: 1px solid var(--ruk-color-border);
+  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.25);
+}
+
+.inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  font-family: 'Instrument Serif', serif;
+  font-size: 19px;
+  color: var(--ruk-color-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: none;
+  padding: 6px 10px;
+  border-radius: var(--ruk-radius-sm);
+  font-family: 'Karla', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ruk-color-text-muted);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--ruk-transition-fast), background-color var(--ruk-transition-fast);
+}
+
+.link:hover {
+  color: var(--ruk-color-text);
+  background: var(--ruk-color-bg);
+}
+
+.link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--ruk-focus-ring-width, 3px) var(--ruk-color-focus-ring);
+}
+
+.linkActive {
+  color: var(--ruk-color-primary);
+}
+
+.dropdown {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 140px;
+  padding: 6px;
+  font-family: var(--ruk-font-family);
+}
+
+.dropdown .link {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.mobileMenuButton {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  border-radius: var(--ruk-radius-sm);
+  color: var(--ruk-color-text-muted);
+  cursor: pointer;
+}
+
+.mobileMenuButton:hover {
+  color: var(--ruk-color-text);
+  background: var(--ruk-color-bg);
+}
+
+.mobileMenuButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--ruk-focus-ring-width, 3px) var(--ruk-color-focus-ring);
+}
+
+@media (max-width: 640px) {
+  .inner {
+    padding: 8px 16px;
+  }
+
+  .brand {
+    font-size: 17px;
+  }
+
+  .links {
+    display: none;
+  }
+
+  .mobileMenuButton {
+    display: inline-flex;
+  }
+}
