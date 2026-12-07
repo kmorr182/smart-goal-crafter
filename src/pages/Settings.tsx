@@ -3,6 +3,7 @@ import { useAuth } from 'react-oidc-context'
 import { Button, Input } from 'serious-component-library'
 import { SettingsButton } from '../components/SettingsButton'
 import { ThemeToggle } from '../components/ThemeToggle'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { getMyShares, shareCard, unshareCard } from '../lib/shareRepository'
 import { getMyHandle, lookupHandle, setMyHandle as saveHandle } from '../lib/userRepository'
 import type { CardShare } from '../types/cardShare'
@@ -13,6 +14,12 @@ function errorMessage(err: unknown): string {
 }
 
 export function Settings() {
+  useDocumentTitle(
+    'Settings • SMART Goal Crafter',
+    'Manage your account sharing and appearance settings for SMART Goal Crafter.',
+    '/settings',
+  )
+
   const auth = useAuth()
 
   const [myHandle, setMyHandle] = useState<string | null>(null)

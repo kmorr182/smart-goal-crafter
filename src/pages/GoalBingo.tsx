@@ -6,6 +6,7 @@ import { BingoSquare } from '../components/bingo/BingoSquare'
 import { SettingsButton } from '../components/SettingsButton'
 import { CATEGORIES, CATEGORY_THEME_COLOR, detectCategory } from '../data/categories'
 import { deriveSquares } from '../lib/deriveSquares'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { getOrCreateCard, setHasFreeSpace, toggleSquareCompleted, updateSquare } from '../lib/bingoCardRepository'
 import { getSharedCard, getSharedWithMe } from '../lib/shareRepository'
 import { FREE_POSITION, emptySquares } from '../types/bingoCard'
@@ -34,6 +35,12 @@ function localOnlyCard(): BingoCard {
 }
 
 export function GoalBingo() {
+  useDocumentTitle(
+    'Goal Bingo • SMART Goal Crafter',
+    'Track your SMART goals on a Goal Bingo card. Complete lines, earn badges, and compare progress with friends.',
+    '/bingo',
+  )
+
   const auth = useAuth()
   const [card, setCard] = useState<BingoCard | null>(null)
   const [isLoading, setIsLoading] = useState(true)

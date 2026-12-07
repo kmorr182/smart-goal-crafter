@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import styles from './Footer.module.css'
 
 export function Footer() {
@@ -11,6 +12,12 @@ export function Footer() {
         <a className={styles.link} href="/faq/">
           What is a SMART goal? (FAQ)
         </a>
+        <span className={styles.divider} aria-hidden="true">
+          ·
+        </span>
+        <Link className={styles.link} to="/about">
+          About
+        </Link>
         <span className={styles.divider} aria-hidden="true">
           ·
         </span>
