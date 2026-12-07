@@ -1,9 +1,11 @@
 /* Full-width sticky strip, styled to match StepProgressBar at the bottom, same bar language,
    opposite edge. Deliberately holds only the sentence. The settings button is
-   its own separate floating element, not part of this bar. */
+   its own separate floating element, not part of this bar. Sticks below NavBar (not at the
+   very top of the viewport) via --nav-bar-height, which NavBar sets from its own measured
+   height. Same pattern this bar uses on itself for GoalBingo.tsx's own clearance. */
 .bar {
   position: sticky;
-  top: 0;
+  top: var(--nav-bar-height, 0px);
   z-index: 15;
   background: var(--ruk-color-surface);
   border-bottom: 1px solid var(--ruk-color-border);

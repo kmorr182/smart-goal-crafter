@@ -1,24 +1,14 @@
-/* Floats independently of GoalSentenceBar — no shared background/border, its own drop shadow
-   lifts it off the page instead. Fixed near the top-right corner, roughly below where the
-   sentence bar sits when one's showing, but not mathematically locked to its height. */
 .button {
-  position: fixed;
-  top: 64px;
-  right: 20px;
-  z-index: 16;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 1px solid var(--ruk-color-border);
   background: var(--ruk-color-surface-raised, var(--ruk-color-bg));
   color: var(--ruk-color-text-muted);
   cursor: pointer;
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 6px 16px -6px rgba(15, 23, 42, 0.25);
   transition: all 160ms ease;
 }
 

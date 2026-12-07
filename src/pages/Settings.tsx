@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from 'react-oidc-context'
 import { Button, Input } from 'serious-component-library'
-import { SettingsButton } from '../components/SettingsButton'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { getMyShares, shareCard, unshareCard } from '../lib/shareRepository'
@@ -107,7 +106,6 @@ export function Settings() {
 
   return (
     <>
-      <SettingsButton />
       <main className={styles.page}>
         <div className={styles.inner}>
           <p className={styles.kicker}>Make it yours,</p>
