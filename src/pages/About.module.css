@@ -1,0 +1,72 @@
+/* Same notebook-paper background as Settings.module.css's .page (steps.css's --paper-* tokens). */
+.page {
+  flex: 1;
+  background-color: var(--paper-bg);
+  background-image: linear-gradient(
+      90deg,
+      transparent 56px,
+      var(--paper-margin-rule) 56px,
+      var(--paper-margin-rule) 58px,
+      transparent 58px
+    ),
+    repeating-linear-gradient(to bottom, transparent, transparent 39px, var(--paper-rule) 39px, var(--paper-rule) 40px);
+  background-repeat: no-repeat, repeat;
+}
+
+.inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 24px 72px;
+}
+
+.kicker {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--ruk-color-text-muted);
+  transform: rotate(-1deg);
+  margin: 0 0 8px;
+}
+
+.heading {
+  font-family: 'Instrument Serif', serif;
+  font-weight: 400;
+  font-size: 40px;
+  color: var(--ruk-color-text);
+  margin: 0 0 32px;
+}
+
+.section {
+  margin-bottom: 32px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--ruk-color-border);
+}
+
+.section:last-child {
+  border-bottom: none;
+}
+
+.sectionHeading {
+  margin: 0 0 14px;
+  font-family: 'Instrument Serif', serif;
+  font-weight: 400;
+  font-size: 22px;
+  color: var(--ruk-color-text);
+}
+
+@media (max-width: 640px) {
+  .page {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 39px,
+      var(--paper-rule) 39px,
+      var(--paper-rule) 40px
+    );
+    background-repeat: repeat;
+  }
+
+  .heading {
+    font-size: 32px;
+  }
+}

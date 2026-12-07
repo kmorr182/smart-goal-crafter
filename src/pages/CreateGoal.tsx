@@ -11,11 +11,18 @@ import { GoalPreviewPanel } from '../components/create-goal/GoalPreviewPanel'
 import { StepProgressBar } from '../components/create-goal/StepProgressBar'
 import { SettingsButton } from '../components/SettingsButton'
 import { CATEGORIES, detectCategory } from '../data/categories'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { EMPTY_GOAL_DRAFT, computeCompletion } from '../types/goal'
 import type { GoalDraft } from '../types/goal'
 import styles from './CreateGoal.module.css'
 
 export function CreateGoal() {
+  useDocumentTitle(
+    'SMART Goal Crafter',
+    'Turn a rough idea into one well-formed SMART goal • specific, measurable, achievable, relevant, and time-bound.',
+    '/',
+  )
+
   const [idea, setIdea] = useState('')
   const [started, setStarted] = useState(false)
   const [draft, setDraft] = useState<GoalDraft>(EMPTY_GOAL_DRAFT)

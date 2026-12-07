@@ -6,6 +6,7 @@ import { SettingsButton } from '../components/SettingsButton'
 import { BadgeShareControls } from '../components/badge-celebration/BadgeShareControls'
 import { BADGES } from '../data/badges'
 import { getAllBadges } from '../lib/badgeRepository'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import type { Badge } from '../types/badge'
 import styles from './Achievements.module.css'
 
@@ -24,6 +25,12 @@ function groupByYear(badges: Badge[]): [number, Badge[]][] {
 }
 
 export function Achievements() {
+  useDocumentTitle(
+    'Achievements • SMART Goal Crafter',
+    "Every badge you've earned on Goal Bingo, grouped by year.",
+    '/achievements',
+  )
+
   const auth = useAuth()
   const [badges, setBadges] = useState<Badge[] | null>(null)
   const [isLoading, setIsLoading] = useState(true)
