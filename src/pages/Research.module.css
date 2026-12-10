@@ -20,7 +20,7 @@
 }
 
 .heading {
-  font-family: 'Instrument Serif', serif;
+  font-family: var(--display-font-family);
   font-weight: 400;
   font-size: 40px;
   color: var(--ruk-color-text);
@@ -39,7 +39,7 @@
 
 .sectionHeading {
   margin: 0 0 14px;
-  font-family: 'Instrument Serif', serif;
+  font-family: var(--display-font-family);
   font-weight: 400;
   font-size: 22px;
   color: var(--ruk-color-text);

@@ -20,7 +20,7 @@
 }
 
 .heading {
-  font-family: 'Instrument Serif', serif;
+  font-family: var(--display-font-family);
   font-weight: 400;
   font-size: 40px;
   color: var(--ruk-color-text);
@@ -29,14 +29,14 @@
 
 .sectionHeading {
   margin: 32px 0 14px;
-  font-family: 'Instrument Serif', serif;
+  font-family: var(--display-font-family);
   font-weight: 400;
   font-size: 28px;
   color: var(--ruk-color-text);
 }
 
 .questionHeading {
-  font-family: 'Karla', sans-serif;
+  font-family: var(--ruk-font-family);
   font-size: 15px;
   font-weight: 700;
   color: var(--ruk-color-text);
@@ -71,7 +71,7 @@
 .cta {
   margin-top: 40px;
   font-size: 1.1rem;
-  font-family: 'Karla', sans-serif;
+  font-family: var(--ruk-font-family);
 }
 
 .cta a {
