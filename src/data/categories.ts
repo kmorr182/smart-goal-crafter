@@ -7,16 +7,9 @@ export interface CategoryInfo {
   colorVar: string
   /** Keywords checked against the user's rough idea (case-insensitive substring match). */
   keywords: string[]
-  /**
-   * Example content used to seed the "Use an example" chips and placeholders. `relevant` is
-   * phrased to complete "In order to ___" (see the live goal sentence), not as a standalone
-   * sentence.
-   */
+  /** Example content used to seed the "Use an example" chip and placeholder for the goal field. */
   example: {
     specific: string
-    target: number
-    unit: string
-    relevant: string
   }
   /** Smaller goals that tend to support this category's goals — used by the recommendation panel. */
   supportingGoalIdeas: { title: string; reason: string }[]
@@ -29,9 +22,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
     keywords: ['health', 'fit', 'run', 'gym', 'weight', 'exercise', 'sleep', 'diet', 'workout', 'shape'],
     example: {
       specific: 'Run a 5K race without stopping',
-      target: 5,
-      unit: 'km',
-      relevant: 'have more energy for the people I love',
     },
     supportingGoalIdeas: [
       { title: 'Track your sleep for one week', reason: 'Energy and consistency often start with rest — this shows your real baseline.' },
@@ -44,9 +34,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
     keywords: ['job', 'career', 'promot', 'work', 'resume', 'interview', 'skill', 'certif'],
     example: {
       specific: 'Get promoted to senior designer',
-      target: 1,
-      unit: 'sessions',
-      relevant: "reflect the work I've put in this year",
     },
     supportingGoalIdeas: [
       { title: 'Ask a mentor for quarterly feedback', reason: 'Regular outside perspective catches blind spots before a review does.' },
@@ -59,9 +46,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
     keywords: ['money', 'save', 'saving', 'debt', 'budget', 'invest', 'financ', 'pay off'],
     example: {
       specific: 'Save $5,000 toward a house down payment',
-      target: 5000,
-      unit: '$',
-      relevant: 'have stability going into the next chapter',
     },
     supportingGoalIdeas: [
       { title: 'Automate a weekly transfer to savings', reason: 'Removes the willpower requirement — the goal happens by default.' },
@@ -74,9 +58,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
     keywords: ['learn', 'study', 'course', 'language', 'spanish', 'read', 'book', 'degree'],
     example: {
       specific: 'Read 3 new books related to my goal',
-      target: 3,
-      unit: 'books',
-      relevant: 'broaden my knowledge of the subject',
     },
     supportingGoalIdeas: [
       { title: 'Dedicate 30 minutes of study time per day', reason: 'Develop a habit of studying.' },
@@ -89,9 +70,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
     keywords: ['relationship', 'family', 'friend', 'partner', 'marriage', 'connect'],
     example: {
       specific: 'Have a weekly no-phones dinner with my partner',
-      target: 12,
-      unit: 'sessions',
-      relevant: 'make more room for real conversation, without screens',
     },
     supportingGoalIdeas: [
       { title: 'Put a recurring reminder on the calendar', reason: "Good intentions fade; a standing plan doesn't." },
@@ -104,9 +82,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
     keywords: ['myself', 'personal', 'hobby', 'journal', 'declutter', 'habit'],
     example: {
       specific: 'Read 12 books this year',
-      target: 12,
-      unit: 'books',
-      relevant: 'spend more time on the things that matter to me',
     },
     supportingGoalIdeas: [
       { title: 'Keep the book (or activity) visible and ready', reason: 'Removing friction is often the real key to consistency.' },
@@ -141,9 +116,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
     ],
     example: {
       specific: 'Read through the Bible in a year',
-      target: 365,
-      unit: 'days',
-      relevant: 'grow closer to my faith',
     },
     supportingGoalIdeas: [
       { title: 'Set a consistent time of day to practice', reason: 'Same time, same place makes it a habit instead of a hope.' },
@@ -156,9 +128,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
     keywords: ['volunteer', 'charity', 'donate', 'donat', 'philanthrop', 'nonprofit', 'non-profit', 'give back', 'community service'],
     example: {
       specific: 'Volunteer at the local food bank once a month',
-      target: 12,
-      unit: 'sessions',
-      relevant: 'give back to the community that\'s supported me',
     },
     supportingGoalIdeas: [
       { title: 'Pick one cause instead of spreading thin', reason: 'Depth with one organization builds momentum faster than scattered one-offs.' },
@@ -172,9 +141,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
     keywords: [],
     example: {
       specific: 'Finish a goal I have been putting off',
-      target: 1,
-      unit: 'sessions',
-      relevant: 'make progress on something that matters to me',
     },
     supportingGoalIdeas: [
       { title: 'Give it a category once you know it better', reason: 'A quick re-read later often makes the right bucket obvious.' },
@@ -208,15 +174,13 @@ export function detectCategory(idea: string): CategoryKey {
   return 'uncategorized'
 }
 
-export const IDEA_CHIPS = ['Get in shape', 'Save for a house', 'Learn Spanish', 'Get a promotion', 'Read more books']
+export const IDEA_CHIPS = ['Get in shape', 'Save for a house', 'Pick up a new hobby', 'Grow in my career', 'Be a better friend']
 
 export const IDEA_PLACEHOLDERS = [
   'get healthier',
   'save for a house',
-  'learn spanish',
-  'get a promotion',
-  'read more books',
+  'pick up a new hobby',
+  'grow in my career',
+  'be a better friend',
   'run a 5k',
 ]
-
-export const UNIT_OPTIONS = ['km', 'miles', 'kg', 'lbs', '$', 'sessions', 'books', 'lessons', 'pages', '%', 'days']

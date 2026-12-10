@@ -20,7 +20,7 @@
 }
 
 .kicker {
-  font-family: 'Instrument Serif', serif;
+  font-family: var(--display-font-family);
   font-style: italic;
   font-size: 18px;
   color: var(--ruk-color-text-muted);
@@ -29,7 +29,7 @@
 }
 
 .heading {
-  font-family: 'Instrument Serif', serif;
+  font-family: var(--display-font-family);
   font-weight: 400;
   font-size: 40px;
   color: var(--ruk-color-text);
@@ -48,14 +48,14 @@
 
 .sectionHeading {
   margin: 0 0 14px;
-  font-family: 'Instrument Serif', serif;
+  font-family: var(--display-font-family);
   font-weight: 400;
   font-size: 22px;
   color: var(--ruk-color-text);
 }
 
 .statusText {
-  font-family: 'Karla', sans-serif;
+  font-family: var(--ruk-font-family);
   font-size: 14px;
   color: var(--ruk-color-text-muted);
 }
@@ -75,7 +75,7 @@
 
 .helperText {
   margin: 0;
-  font-family: 'Karla', sans-serif;
+  font-family: var(--ruk-font-family);
   font-size: 13px;
   font-weight: 700;
   color: var(--ruk-color-text);
@@ -83,7 +83,7 @@
 
 .errorText {
   margin: 0;
-  font-family: 'Karla', sans-serif;
+  font-family: var(--ruk-font-family);
   font-size: 13px;
   color: var(--ruk-color-danger);
 }
@@ -112,7 +112,7 @@
   padding: 8px 12px;
   border-radius: var(--ruk-radius-sm);
   background: var(--ruk-color-surface);
-  font-family: 'Karla', sans-serif;
+  font-family: var(--ruk-font-family);
   font-size: 13px;
   color: var(--ruk-color-text);
 }

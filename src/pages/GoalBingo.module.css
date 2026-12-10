@@ -22,7 +22,7 @@
 }
 
 .kicker {
-  font-family: 'Instrument Serif', serif;
+  font-family: var(--display-font-family);
   font-style: italic;
   font-size: 18px;
   color: var(--ruk-color-text-muted);
@@ -31,7 +31,7 @@
 }
 
 .heading {
-  font-family: 'Instrument Serif', serif;
+  font-family: var(--display-font-family);
   font-weight: 400;
   font-size: 40px;
   color: var(--ruk-color-text);
@@ -39,7 +39,7 @@
 }
 
 .subhead {
-  font-family: 'Karla', sans-serif;
+  font-family: var(--ruk-font-family);
   font-size: 14px;
   color: var(--ruk-color-text-muted);
   margin: 0 0 20px;
@@ -47,7 +47,7 @@
 }
 
 .statusText {
-  font-family: 'Karla', sans-serif;
+  font-family: var(--ruk-font-family);
   font-size: 14px;
   color: var(--ruk-color-text-muted);
 }
@@ -56,11 +56,11 @@
   margin: 0 0 16px;
   padding: 10px 14px;
   border-radius: 6px;
-  background: rgba(220, 38, 38, 0.08);
-  border: 1px solid rgba(220, 38, 38, 0.25);
-  font-family: 'Karla', sans-serif;
+  background: color-mix(in srgb, var(--ruk-color-danger) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ruk-color-danger) 25%, transparent);
+  font-family: var(--ruk-font-family);
   font-size: 13px;
-  color: #b91c1c;
+  color: var(--ruk-color-danger);
 }
 
 .controls {
@@ -104,7 +104,7 @@
   border-radius: 8px;
   padding: 8px 10px;
   cursor: pointer;
-  font-family: 'Karla', sans-serif;
+  font-family: var(--ruk-font-family);
   font-size: 12.5px;
   font-weight: 700;
   background: var(--ruk-color-bg);
@@ -136,19 +136,23 @@
 }
 
 .comparedGridLabel {
-  font-family: 'Karla', sans-serif;
+  font-family: var(--ruk-font-family);
   font-weight: 700;
   font-size: 15px;
   color: var(--ruk-color-text);
   margin-bottom: 12px;
 }
 
+/* The scroll container itself, full-bleed to the viewport edge, so its scrollbar sits flush
+   against the screen rather than inboard of the centered, width-constrained content below. */
 .actionBarWrap {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 20;
+  max-height: 80vh;
+  overflow-y: auto;
   background: var(--ruk-color-surface-raised, var(--ruk-color-bg));
   border-top: 1.5px solid var(--ruk-color-border);
   box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.12);
@@ -162,6 +166,33 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  transition: max-width 200ms ease;
+}
+
+/* Widened for "Help me create a goal" — the full GoalForm + recommendations need more room
+   than the plain label textarea + category chips this replaces. */
+.actionBarWide {
+  max-width: 920px;
+}
+
+/* Pinned to the top of .actionBarWrap's scroll area so Close is always reachable, even when
+   the form below has grown past the viewport. */
+.helperHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  margin: -16px -24px 0;
+  padding: 10px 24px 0;
+  background: var(--ruk-color-surface-raised, var(--ruk-color-bg));
+}
+
+.helperAddedSummary {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ruk-color-success);
+  margin: 0;
 }
 
 .categoryChips {
@@ -189,7 +220,7 @@
 
 .actionBarLabelText {
   margin: 0;
-  font-family: 'Karla', sans-serif;
+  font-family: var(--ruk-font-family);
   font-size: 13px;
   font-weight: 700;
   color: var(--ruk-color-text);
@@ -203,7 +234,7 @@
   border: 1.5px solid var(--ruk-color-border);
   border-radius: 6px;
   padding: 10px;
-  font-family: 'Karla', sans-serif;
+  font-family: var(--ruk-font-family);
   font-size: 13px;
   line-height: 1.4;
   color: var(--ruk-color-text);
@@ -239,7 +270,7 @@
 
 .letter {
   text-align: center;
-  font-family: 'Instrument Serif', serif;
+  font-family: var(--display-font-family);
   font-size: 24px;
 }
 
@@ -257,7 +288,7 @@
 
 .footerText {
   margin: 0;
-  font-family: 'Karla', sans-serif;
+  font-family: var(--ruk-font-family);
   font-size: 13px;
   color: var(--ruk-color-text-muted);
 }

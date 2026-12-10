@@ -1,0 +1,89 @@
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+.section {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--ruk-color-border);
+}
+
+.section:first-child {
+  padding-top: 0;
+}
+
+.sectionTitle {
+  font-weight: 400;
+  font-size: 1.15rem;
+  font-family: var(--display-font-family);
+  color: var(--ruk-color-text);
+  margin: 0 0 10px;
+}
+
+.whatFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.categoryChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dateRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.daysLeft {
+  font-size: 0.82rem;
+  color: var(--ruk-color-text-muted);
+  white-space: nowrap;
+}
+
+.confidenceSection {
+  padding: 16px 0 4px;
+}
+
+.confidenceTitle {
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-family: var(--ruk-font-family);
+  color: var(--ruk-color-text-muted);
+  margin: 0 0 10px;
+}
+
+.noteField {
+  margin-top: 14px;
+}
+
+/* The library renders its own <label> for the TextArea below — restyle it to match
+   .sectionTitle (e.g. "How do you plan to measure it?") instead of the library's bold
+   default, so every field's question reads with the same weight across the form. */
+.noteField label {
+  font-weight: 400;
+  font-size: 1.15rem;
+  font-family: var(--display-font-family);
+  color: var(--ruk-color-text);
+}
+
+.confidenceSuggestion {
+  margin-top: 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--ruk-color-border);
+  background: var(--ruk-color-surface-raised, var(--ruk-color-bg));
+  border-radius: var(--ruk-radius-sm);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ruk-color-text-muted);
+}

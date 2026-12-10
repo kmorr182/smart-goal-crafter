@@ -10,8 +10,7 @@ export interface GoalSentenceBarProps {
 
 /**
  * The live "In order to..., I will..., measured by..., by..." sentence, pinned to the top of
- * the page as you scroll through the steps below — full-width, matching StepProgressBar's
- * treatment at the bottom, so the two bars read as one family bookending the page.
+ * the page as you fill in the form below it.
  */
 export function GoalSentenceBar({ draft, completion }: GoalSentenceBarProps) {
   const barRef = useRef<HTMLDivElement>(null)

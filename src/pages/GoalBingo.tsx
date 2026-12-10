@@ -3,8 +3,11 @@ import { useAuth } from 'react-oidc-context'
 import { Alert, Button, Chip, ToggleSwitch } from 'serious-component-library'
 import { BadgeCelebration } from '../components/badge-celebration/BadgeCelebration'
 import { BingoSquare } from '../components/bingo/BingoSquare'
+import { GoalForm } from '../components/create-goal/GoalForm'
+import { RecommendationPanel } from '../components/create-goal/RecommendationPanel'
+import { ReplaceSquarePicker } from '../components/create-goal/ReplaceSquarePicker'
 import { CATEGORIES, CATEGORY_THEME_COLOR, detectCategory } from '../data/categories'
-import { deriveSquares } from '../lib/deriveSquares'
+import { deriveSquares, findTargetPosition } from '../lib/deriveSquares'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { getOrCreateCard, setHasFreeSpace, toggleSquareCompleted, updateSquare } from '../lib/bingoCardRepository'
 import { getSharedCard, getSharedWithMe } from '../lib/shareRepository'
@@ -12,7 +15,8 @@ import { FREE_POSITION, emptySquares } from '../types/bingoCard'
 import type { BingoCard } from '../types/bingoCard'
 import type { Badge } from '../types/badge'
 import type { CardShare } from '../types/cardShare'
-import type { CategoryKey } from '../types/goal'
+import { EMPTY_GOAL_DRAFT, computeCompletion } from '../types/goal'
+import type { AddedGoal, CategoryKey, GoalDraft } from '../types/goal'
 import styles from './GoalBingo.module.css'
 
 const CATEGORY_KEYS = Object.keys(CATEGORIES) as CategoryKey[]
@@ -52,6 +56,16 @@ export function GoalBingo() {
   // Once the user picks a category themselves, typing stops auto-detecting it.
   const [isCategoryOverridden, setIsCategoryOverridden] = useState(false)
   const [celebratingBadges, setCelebratingBadges] = useState<Badge[]>([])
+
+  // "Help me create a goal": an alternative to typing the label directly, using the same
+  // reusable GoalForm + RecommendationPanel as CreateGoal. Scoped to whichever square is
+  // currently selected — reset whenever selection changes.
+  const [isHelping, setIsHelping] = useState(false)
+  const [helperDraft, setHelperDraft] = useState<GoalDraft>(EMPTY_GOAL_DRAFT)
+  const [pendingHelperGoal, setPendingHelperGoal] = useState<{ goalText: string; category: CategoryKey } | null>(null)
+  // Everything added this time the drawer's been open — stays open across multiple adds so
+  // more than one recommendation can be added without reopening the drawer each time.
+  const [addedHelperGoals, setAddedHelperGoals] = useState<AddedGoal[]>([])
 
   const [isComparing, setIsComparing] = useState(false)
   const [sharedWithMe, setSharedWithMe] = useState<CardShare[]>([])
@@ -104,6 +118,19 @@ export function GoalBingo() {
     }
   }, [auth.isLoading, auth.isAuthenticated, auth.user])
 
+  // The action bar is a fixed bottom drawer with its own internal scroll (needed since "Help me
+  // create a goal" can grow taller than the viewport) — without this, the page behind it scrolls
+  // too, giving two scrollbars that fight each other. Locking background scroll while it's open
+  // makes the drawer the single, obvious scroll surface.
+  useEffect(() => {
+    if (selectedPosition === null && !isHelping) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [selectedPosition, isHelping])
+
   if (isLoading) {
     return (
       <>
@@ -139,6 +166,8 @@ export function GoalBingo() {
   const labelDirty = isEditingLabel && selectedSquare !== null && draft.trim() !== selectedSquare.label
   const categoryDirty = selectedSquare !== null && categoryDraft !== (selectedSquare.category ?? 'uncategorized')
   const isDirty = labelDirty || categoryDirty
+  const helperCompletion = computeCompletion(helperDraft)
+  const canRequestHelperRecommendation = helperCompletion.s && helperCompletion.m && helperCompletion.a && helperCompletion.t
 
   async function commitChanges(): Promise<boolean> {
     if (!card || selectedPosition === null) return true
@@ -174,6 +203,8 @@ export function GoalBingo() {
     setCategoryDraft(sq ? sq.category ?? 'uncategorized' : 'uncategorized')
     setIsCategoryOverridden(sq ? sq.categoryOverride != null : false)
     setIsEditingLabel(sq ? sq.label === '' : false)
+    setIsHelping(false)
+    setPendingHelperGoal(null)
   }
 
   async function handleSave() {
@@ -198,6 +229,64 @@ export function GoalBingo() {
     setCategoryDraft(selectedSquare.category ?? 'uncategorized')
     setIsCategoryOverridden(selectedSquare.categoryOverride != null)
     setIsEditingLabel(false)
+  }
+
+  /** The helper is its own drawer, independent of a selected square — opening it closes
+   * whichever square's drawer was open (going through selectPosition so an unsaved edit still
+   * gets its usual "save first?" prompt instead of being silently discarded). */
+  async function toggleHelper() {
+    if (isHelping) {
+      setIsHelping(false)
+      setPendingHelperGoal(null)
+      return
+    }
+    if (selectedSquare) await selectPosition(null)
+    setHelperDraft(EMPTY_GOAL_DRAFT)
+    setPendingHelperGoal(null)
+    setAddedHelperGoals([])
+    setIsHelping(true)
+  }
+
+  // No square is "currently being edited" anymore — every goal the helper produces just fills
+  // the next empty square, or prompts to replace one if the board's full.
+  async function handleHelperAddToBingo(goalText: string, category: CategoryKey) {
+    if (!card) return
+    if (!auth.isAuthenticated) {
+      auth.signinPopup()
+      return
+    }
+    const token = auth.user?.access_token
+    if (!token) return
+
+    const target = findTargetPosition(card)
+    if (target === 'no-empty-square') {
+      setPendingHelperGoal({ goalText, category })
+      return
+    }
+    await commitHelperGoal(token, target, goalText, category)
+  }
+
+  async function handleHelperPickSquare(position: number) {
+    const token = auth.user?.access_token
+    if (!token || !pendingHelperGoal) return
+    await commitHelperGoal(token, position, pendingHelperGoal.goalText, pendingHelperGoal.category)
+  }
+
+  async function commitHelperGoal(token: string, position: number, goalText: string, category: CategoryKey) {
+    if (!card) return
+    try {
+      const { card: updated, newBadges } = await updateSquare(token, card, position, {
+        label: goalText,
+        categoryOverride: category,
+      })
+      setCard(updated)
+      setSaveError(null)
+      setPendingHelperGoal(null)
+      setAddedHelperGoals((prev) => [...prev, { goalText, category }])
+      if (newBadges.length) setCelebratingBadges(newBadges)
+    } catch (err) {
+      setSaveError(errorMessage(err))
+    }
   }
 
   async function handleMarkFinished() {
@@ -284,7 +373,7 @@ export function GoalBingo() {
       {celebratingBadges.length > 0 && (
         <BadgeCelebration badges={celebratingBadges} onClose={() => setCelebratingBadges([])} />
       )}
-      <main className={styles.page} style={selectedSquare ? { paddingBottom: 180 } : undefined}>
+      <main className={styles.page} style={selectedSquare ? { paddingBottom: 180 } : isHelping ? { paddingBottom: 420 } : undefined}>
       <div className={styles.inner}>
         <p className={styles.kicker}>A different way to see your progress,</p>
         <h1 className={styles.heading}>Goal Bingo</h1>
@@ -304,6 +393,9 @@ export function GoalBingo() {
               void handleFreeSpaceChange(event.target.checked)
             }}
           />
+          <Button size="sm" variant="outline" onClick={() => void toggleHelper()}>
+            {isHelping ? 'Close helper' : 'Help me create a goal'}
+          </Button>
           {auth.isAuthenticated && (
             <Button size="sm" variant={isComparing ? 'outline' : 'primary'} onClick={toggleCompare}>
               {isComparing ? '✕ Done comparing' : '↔ Compare with a friend'}
@@ -412,6 +504,24 @@ export function GoalBingo() {
       {selectedSquare && (
         <div className={styles.actionBarWrap}>
           <div className={styles.actionBar}>
+            <div className={styles.helperHeader}>
+              {isEditingLabel ? (
+                <Button size="sm" variant="ghost" icon="close" onClick={handleCancelEdit}>
+                  Close
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon="close"
+                  onClick={() => {
+                    void selectPosition(null)
+                  }}
+                >
+                  Close
+                </Button>
+              )}
+            </div>
             {isEditingLabel ? (
               <textarea
                 className={styles.actionBarInput}
@@ -425,46 +535,31 @@ export function GoalBingo() {
               <p className={styles.actionBarLabelText}>{selectedSquare.label}</p>
             )}
 
-            {!selectedSquare.isFree &&
-              (isEditingLabel ? (
-                <div className={styles.categoryChips}>
-                  {CATEGORY_KEYS.map((key) => (
-                    <Chip
-                      key={key}
-                      selected={categoryDraft === key}
-                      color={CATEGORY_THEME_COLOR[key]}
-                      disabled={selectedSquare.completed}
-                      onClick={() => selectCategory(key)}
-                    >
-                      {CATEGORIES[key].label}
-                    </Chip>
-                  ))}
-                </div>
-              ) : (
-                <span
-                  className={styles.categoryBadge}
-                  style={{ backgroundColor: CATEGORIES[categoryDraft].colorVar, borderColor: CATEGORIES[categoryDraft].colorVar }}
-                >
-                  {CATEGORIES[categoryDraft].label}
-                </span>
-              ))}
+            {!selectedSquare.isFree && isEditingLabel && (
+              <div className={styles.categoryChips}>
+                {CATEGORY_KEYS.map((key) => (
+                  <Chip
+                    key={key}
+                    selected={categoryDraft === key}
+                    color={CATEGORY_THEME_COLOR[key]}
+                    disabled={selectedSquare.completed}
+                    onClick={() => selectCategory(key)}
+                  >
+                    {CATEGORIES[key].label}
+                  </Chip>
+                ))}
+              </div>
+            )}
+            {!selectedSquare.isFree && !isEditingLabel && (
+              <span
+                className={styles.categoryBadge}
+                style={{ backgroundColor: CATEGORIES[categoryDraft].colorVar, borderColor: CATEGORIES[categoryDraft].colorVar }}
+              >
+                {CATEGORIES[categoryDraft].label}
+              </span>
+            )}
 
             <div className={styles.actionBarFooter}>
-              {isEditingLabel ? (
-                <Button size="sm" variant="ghost" onClick={handleCancelEdit}>
-                  Cancel
-                </Button>
-              ) : (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    void selectPosition(null)
-                  }}
-                >
-                  Close
-                </Button>
-              )}
               <div className={styles.actionBarFooterRight}>
                 {selectedSquare.label && (
                   <Button size="sm" variant="outline" onClick={() => void handleMarkFinished()}>
@@ -484,6 +579,47 @@ export function GoalBingo() {
                     Edit
                   </Button>
                 )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isHelping && (
+        <div className={styles.actionBarWrap}>
+          <div className={[styles.actionBar, styles.actionBarWide].join(' ')}>
+            {/* Sticky so Close stays reachable without scrolling down through the whole form —
+                the drawer below can grow taller than the viewport (see .actionBarWrap's scroll). */}
+            <div className={styles.helperHeader}>
+              <Button size="sm" variant="ghost" icon="close" onClick={() => void toggleHelper()}>
+                Close
+              </Button>
+            </div>
+            <GoalForm draft={helperDraft} onChange={setHelperDraft} />
+            <RecommendationPanel
+              draft={helperDraft}
+              disabled={!canRequestHelperRecommendation}
+              onAddToBingo={(goalText, category) => void handleHelperAddToBingo(goalText, category)}
+              isAuthenticated={auth.isAuthenticated}
+              addedGoals={addedHelperGoals}
+            />
+            {pendingHelperGoal && (
+              <ReplaceSquarePicker
+                squares={squares}
+                onPick={(position) => void handleHelperPickSquare(position)}
+                onCancel={() => setPendingHelperGoal(null)}
+              />
+            )}
+            {addedHelperGoals.length > 0 && (
+              <p className={styles.helperAddedSummary}>
+                ✓ {addedHelperGoals.length} goal{addedHelperGoals.length === 1 ? '' : 's'} added to your card so far
+              </p>
+            )}
+            <div className={styles.actionBarFooter}>
+              <div className={styles.actionBarFooterRight}>
+                <Button size="sm" onClick={() => void toggleHelper()}>
+                  Done
+                </Button>
               </div>
             </div>
           </div>
