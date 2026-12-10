@@ -5,7 +5,7 @@
   aspect-ratio: 5 / 4;
   box-sizing: border-box;
   border-radius: 8px;
-  font-family: 'Karla', system-ui, sans-serif;
+  font-family: var(--ruk-font-family);
   position: relative;
   background: #1c3664;
   transform: rotate(-3deg);
