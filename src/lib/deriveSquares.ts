@@ -18,3 +18,12 @@ export function deriveSquares(card: BingoCard): DerivedSquare[] {
     return { ...sq, isFree, completed: isFree ? true : sq.completed, label, category }
   })
 }
+
+/** Resolves where an "Add to BINGO" write should land: an explicit target square (e.g. the one
+ * already selected in GoalBingo's drawer) if given, else the first empty, non-free square,
+ * or 'no-empty-square', when the board is full and the caller should offer to replace one. */
+export function findTargetPosition(card: BingoCard, explicitPosition?: number): number | 'no-empty-square' {
+  if (explicitPosition != null) return explicitPosition
+  const empty = deriveSquares(card).find((sq) => !sq.isFree && !sq.label)
+  return empty ? empty.position : 'no-empty-square'
+}

@@ -4,14 +4,13 @@ import { CATEGORIES, IDEA_CHIPS, IDEA_PLACEHOLDERS, detectCategory } from '../..
 import styles from './IdeaPrompt.module.css'
 import { Button } from 'serious-component-library'
 
+// Small, varied tilts so the idea chips read as scattered sticky notes rather than a uniform row.
+const NOTE_ROTATIONS = [-3, 2, -2, 3, -1]
+
 export interface IdeaPromptProps {
   value: string
   onChange: (value: string) => void
   onContinue: () => void
-  /** Before the flow starts, the hero fills the screen (clearing exactly the footer's height,
-   * via .page's flex layout) for a full-page first impression. Once the step list appears
-   * below it, it drops to its natural height instead of leaving a screen-tall gap above them. */
-  started: boolean
 }
 
 /**
@@ -22,7 +21,7 @@ export interface IdeaPromptProps {
  * Input/Button — this is a deliberately bespoke, one-off typographic treatment (underline-only,
  * handwritten voice) that the library's boxed form controls aren't meant to produce.
  */
-export function IdeaPrompt({ value, onChange, onContinue, started }: IdeaPromptProps) {
+export function IdeaPrompt({ value, onChange, onContinue }: IdeaPromptProps) {
   const [placeholderIndex, setPlaceholderIndex] = useState(0)
   const focused = useRef(false)
 
@@ -37,9 +36,8 @@ export function IdeaPrompt({ value, onChange, onContinue, started }: IdeaPromptP
   const canContinue = value.trim().length >= 3
 
   return (
-    <section className={[styles.hero, !started && styles.fullScreen].filter(Boolean).join(' ')}>
+    <section className={styles.hero}>
       <div className={styles.content}>
-        <h1>SMART Goal Crafter</h1>
         <p className={styles.kicker}>Dear future me,</p>
         <h2 className={styles.heading}>What are we wanting to accomplish at this point in our life?</h2>
         <form
@@ -80,14 +78,14 @@ export function IdeaPrompt({ value, onChange, onContinue, started }: IdeaPromptP
         </form>
 
         <div className={styles.notes}>
-          {IDEA_CHIPS.map((chip) => {
+          {IDEA_CHIPS.map((chip, index) => {
             const color = CATEGORIES[detectCategory(chip)].colorVar
             return (
               <button
                 key={chip}
                 type="button"
                 className={styles.note}
-                style={{ '--note-color': color } as CSSProperties}
+                style={{ '--note-color': color, '--note-rotate': `${NOTE_ROTATIONS[index % NOTE_ROTATIONS.length]}deg` } as CSSProperties}
                 onClick={() => onChange(chip.toLowerCase())}
               >
                 {chip}
