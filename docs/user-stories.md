@@ -124,7 +124,7 @@ Things the stories surfaced that may be worth a look (not changed — flagged fo
    "from today onward"; a Cypress test pinned to a late-evening clock would catch this.
 2. **Achievements flashes the sign-in prompt for Members.** While `auth.isLoading` is true the page
    renders the Guest "Sign in" prompt before switching to the badges. Same pattern on Settings.
-3. **US-10 describes behaviour the app doesn't have yet.** Signing out currently always returns to
-   `/bingo` (`signOutRedirect()` in `src/components/SettingsButton.tsx`). The story now asks for a
-   return to the page the Member was on, so its scenarios will fail until that code changes. The
-   new return URLs would also need adding to the Cognito app client's allowed sign-out URLs.
+3. **US-10 depends on Cognito configuration.** Sign-out returns to the current page by passing it
+   as Cognito's `logout_uri`, which must exactly match one of the app client's "Allowed sign-out
+   URLs". Every route, on every host (localhost and production), has to be listed there, and new
+   routes need adding when they're created.

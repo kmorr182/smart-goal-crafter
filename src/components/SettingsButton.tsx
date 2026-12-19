@@ -5,7 +5,9 @@ import styles from './SettingsButton.module.css'
 
 function signOutRedirect() {
   const clientId = import.meta.env.VITE_COGNITO_CLIENT_ID
-  const logoutUri = `${window.location.origin}/bingo`
+  // Returns to the page the user signed out from. Cognito only accepts an exact match from the
+  // app client's "Allowed sign-out URLs", so every route (per host) must be listed there.
+  const logoutUri = `${window.location.origin}${window.location.pathname}`
   const cognitoDomain = import.meta.env.VITE_COGNITO_DOMAIN
   window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(logoutUri)}`
 }

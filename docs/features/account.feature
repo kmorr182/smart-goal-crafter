@@ -38,8 +38,7 @@ Feature: Account menu
       | View Achievements | /achievements |
       | Options           | /settings     |
 
-  // TODO: Implement this
-  # Not implemented yet: the app currently always returns to /bingo after signing out.
+  # Each page must be listed in the Cognito app client's "Allowed sign-out URLs" (exact match).
   @US-10
   Scenario Outline: A member signs out and returns to the page they were on
     Given I am signed in
